@@ -1,0 +1,32 @@
+name = "affiliate-pixel"
+type = "web_pixel_extension"
+uid = "a8c27daf-4a0c-7bd4-96a0-311fb5cad2fe91eb4372"
+
+runtime_context = "strict"
+
+[settings]
+type = "object"
+
+[settings.fields.appUrl]
+name = "App URL"
+description = "Public URL of your app backend (example: https://your-tunnel-url)"
+type = "single_line_text_field"
+validations =  [
+  { name = "min", value = "10" }
+]
+
+[settings.fields.shopDomain]
+name = "Shop domain"
+description = "Shop domain used to correlate events (example: your-shop.myshopify.com)"
+type = "single_line_text_field"
+validations =  [
+  { name = "min", value = "10" }
+]
+
+[settings.fields.signingSecret]
+name = "Signing secret"
+description = "Secret used by the pixel to sign events. Must match PIXEL_SIGNING_SECRET in your app."
+type = "single_line_text_field"
+validations =  [
+  { name = "min", value = "8" }
+]

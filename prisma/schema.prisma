@@ -1,0 +1,125 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = "file:dev.sqlite"
+}
+
+model Session {
+  id            String    @id
+  shop          String
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean?  @default(false)
+  emailVerified Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model ShopSettings {
+  id              String       @id @default(cuid())
+  shop            String       @unique
+  cappedAmount    Float        @default(100)
+  currencyCode    String       @default("USD")
+  billingPlanName String       @default("Affiliate Usage Plan")
+  isTestMode      Boolean      @default(true)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  affiliates      Affiliate[]
+  conversions     Conversion[]
+  usageCharges    UsageCharge[]
+}
+
+model Affiliate {
+  id             String       @id @default(cuid())
+  shop           String
+  code           String
+  name           String?
+  commissionRate Float        @default(0.1)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  store          ShopSettings @relation(fields: [shop], references: [shop], onDelete: Cascade)
+  conversions    Conversion[]
+
+  @@unique([shop, code])
+  @@index([shop, createdAt])
+}
+
+model Conversion {
+  id                        String        @id @default(cuid())
+  shop                      String
+  affiliateId               String
+  affiliateCode             String
+  sourceEventId             String
+  orderId                   String
+  orderName                 String?
+  checkoutToken             String?
+  orderTotal                Float
+  currencyCode              String
+  appFeeAmount              Float
+  affiliateCommissionAmount Float
+  billingStatus             BillingStatus @default(PENDING)
+  billingError              String?
+  rawPayload                String
+  processedAt               DateTime      @default(now())
+  createdAt                 DateTime      @default(now())
+  updatedAt                 DateTime      @updatedAt
+  affiliate                 Affiliate     @relation(fields: [affiliateId], references: [id], onDelete: Restrict)
+  store                     ShopSettings  @relation(fields: [shop], references: [shop], onDelete: Cascade)
+  usageCharge               UsageCharge?
+
+  @@unique([shop, sourceEventId])
+  @@unique([shop, orderId])
+  @@index([shop, processedAt])
+}
+
+model UsageCharge {
+  id                     String          @id @default(cuid())
+  shop                   String
+  conversionId           String          @unique
+  subscriptionLineItemId String?
+  usageRecordId          String?
+  idempotencyKey         String          @unique
+  amount                 Float
+  currencyCode           String
+  status                 UsageChargeStatus @default(PENDING)
+  errorMessage           String?
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+  conversion             Conversion      @relation(fields: [conversionId], references: [id], onDelete: Cascade)
+  store                  ShopSettings    @relation(fields: [shop], references: [shop], onDelete: Cascade)
+
+  @@index([shop, createdAt])
+}
+
+enum BillingStatus {
+  PENDING
+  CHARGED
+  FAILED
+  SKIPPED
+}
+
+enum UsageChargeStatus {
+  PENDING
+  CHARGED
+  FAILED
+  SKIPPED
+}
