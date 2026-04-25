@@ -23,6 +23,8 @@ database.sqlite
 
 
 /extensions/*/dist
+!/extensions/affiliate-pixel/dist/
+!/extensions/affiliate-pixel/dist/affiliate-pixel.js
 
 # Ignore shopify files created during app dev
 .shopify/*
