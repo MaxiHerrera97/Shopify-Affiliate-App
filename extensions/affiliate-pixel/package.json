@@ -1,7 +1,7 @@
 {
   "name": "affiliate-pixel",
   "version": "1.0.0",
-  "main": "dist/main.js",
+  "main": "src/index.js",
   "license": "UNLICENSED",
   "dependencies": {
     "@shopify/web-pixels-extension": "^2.10.0"

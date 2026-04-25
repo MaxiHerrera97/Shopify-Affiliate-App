@@ -3,7 +3,7 @@ import {register} from "@shopify/web-pixels-extension";
 const STORAGE_KEY = "affiliate_ref_code_v1";
 const REF_PARAM = "ref";
 
-function normalizeRefCode(value: string | null | undefined) {
+function normalizeRefCode(value) {
   if (!value) return null;
 
   const normalized = value.trim().toUpperCase();
@@ -14,7 +14,7 @@ function normalizeRefCode(value: string | null | undefined) {
   return normalized;
 }
 
-function extractRefCodeFromHref(href: string | undefined) {
+function extractRefCodeFromHref(href) {
   if (!href) return null;
 
   try {
@@ -25,18 +25,18 @@ function extractRefCodeFromHref(href: string | undefined) {
   }
 }
 
-function toHex(buffer: ArrayBuffer) {
+function toHex(buffer) {
   return Array.from(new Uint8Array(buffer))
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");
 }
 
-async function createHmacSignature(body: string, secret: string) {
+async function createHmacSignature(body, secret) {
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
     encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
+    {name: "HMAC", hash: "SHA-256"},
     false,
     ["sign"],
   );
@@ -44,7 +44,7 @@ async function createHmacSignature(body: string, secret: string) {
   return toHex(signature);
 }
 
-register(({ analytics, browser, settings }) => {
+register(({analytics, browser, settings}) => {
   const appUrl = typeof settings.appUrl === "string" ? settings.appUrl.trim() : "";
   const shopDomain =
     typeof settings.shopDomain === "string" ? settings.shopDomain.trim().toLowerCase() : "";
@@ -98,7 +98,7 @@ register(({ analytics, browser, settings }) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(signature ? { "X-Affiliate-Signature": signature } : {}),
+        ...(signature ? {"X-Affiliate-Signature": signature} : {}),
       },
       body,
       keepalive: true,
